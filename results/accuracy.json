@@ -1,0 +1,69 @@
+{
+ "photos": 5000,
+ "cases": {
+  "small, original": {
+   "precision": 0.26035013694609604,
+   "precision at half overlap": 0.41900585552964975
+  },
+  "small, ONNX Runtime 8-bit": {
+   "precision": 0.06662500206281326,
+   "precision at half overlap": 0.1196969976326175
+  },
+  "small, engine": {
+   "precision": 0.2526895821727158,
+   "precision at half overlap": 0.41009013960842733
+  },
+  "small, engine fitted 224": {
+   "precision": 0.1634817972611637,
+   "precision at half overlap": 0.2730828805053521
+  },
+  "small, engine fitted 320": {
+   "precision": 0.221154611458796,
+   "precision at half overlap": 0.36215880850662835
+  },
+  "small, engine fitted 416": {
+   "precision": 0.2526458885639685,
+   "precision at half overlap": 0.41103430972166155
+  },
+  "small, engine fitted 512": {
+   "precision": 0.26697865127190606,
+   "precision at half overlap": 0.4326420272586677
+  },
+  "small, engine fitted 640": {
+   "precision": 0.2700448271772582,
+   "precision at half overlap": 0.4447341147427974
+  },
+  "large, original": {
+   "precision": 0.33012556419000644,
+   "precision at half overlap": 0.5069792819222708
+  },
+  "large, ONNX Runtime 8-bit": {
+   "precision": 0.3240281119211098,
+   "precision at half overlap": 0.5008969169091464
+  },
+  "large, engine": {
+   "precision": 0.32694240912995914,
+   "precision at half overlap": 0.5037039414475497
+  },
+  "large, engine fitted 224": {
+   "precision": 0.22683826906666085,
+   "precision at half overlap": 0.36253670402329724
+  },
+  "large, engine fitted 320": {
+   "precision": 0.29211232910926993,
+   "precision at half overlap": 0.45428682627386374
+  },
+  "large, engine fitted 416": {
+   "precision": 0.3261462969491596,
+   "precision at half overlap": 0.5029638292501729
+  },
+  "large, engine fitted 512": {
+   "precision": 0.3450055259346228,
+   "precision at half overlap": 0.5287392400846552
+  },
+  "large, engine fitted 640": {
+   "precision": 0.34582419911736645,
+   "precision at half overlap": 0.5382961006098538
+  }
+ }
+}

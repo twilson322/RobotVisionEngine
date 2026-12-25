@@ -1,0 +1,174 @@
+{
+ "summary": "An engine written from scratch in C++ that finds objects in photos {largeSpeedup} times faster than the usual tool, gives the same bits on every processor and even runs in a browser.",
+ "coverAlt": "A photo of a desk followed by six colorful layers of a neural network and the boxes that it finds",
+ "dek": "Robots see with neural networks, but the networks are too slow for small computers. I wrote the program that runs them, from reading the file to the last multiplication.",
+ "figures": [
+  {
+   "value": "{largeSpeedup}x",
+   "label": "faster than ONNX Runtime, the usual tool, with the large network on one processor core"
+  },
+  {
+   "value": "{largeScore}",
+   "label": "score on {photos} photos. The network in full precision gets {largeOriginal}"
+  },
+  {
+   "value": "{memoryLess}x",
+   "label": "less working memory, because layers that are never needed together share it"
+  },
+  {
+   "value": "5 of 5",
+   "label": "kinds of processors give the same answer in every bit, from robot chips to your browser"
+  }
+ ],
+ "lookIntro": "The network runs in your browser. Move the lens to see what one of its layers reacts to.",
+ "deadlineIntro": "A robot often has to answer before it is too late. Choose how long one photo may take, and the page picks the best network that is fast enough.",
+ "deadlineNote": "The score is the one that researchers use for the {photos} test photos of COCO, from 0 to 100. The times were just measured on your computer.",
+ "story": [
+  {
+   "heading": "The Problem",
+   "text": "A neural network does billions of small multiplications for each photo. A robot has a small computer, and it needs the answer before it drives on."
+  },
+  {
+   "heading": "The Idea",
+   "text": "Use small whole numbers, from 0 to 255, instead of long decimals. A processor can multiply 64 of them at once."
+  },
+  {
+   "heading": "The Catch",
+   "text": "Rounding hurts. With one ruler for a whole layer, the small network lost a third of its score, so each channel now has a ruler of its own."
+  },
+  {
+   "heading": "The Memory",
+   "text": "The engine looks ahead and finds out when each layer is needed for the last time. Then the next one moves in."
+  },
+  {
+   "heading": "The Same Bits",
+   "text": "Processors do not agree on functions like the exponential. The engine only uses sums, products and one division, which round the same way everywhere."
+  },
+  {
+   "heading": "The Networks",
+   "text": "The two networks are YOLOX, trained by the company Megvii to find 80 kinds of objects. I wrote everything that runs them."
+  }
+ ],
+ "section": [
+  "A photo goes through {steps} steps. Each layer needs memory only for a moment, so they are packed like boxes in a moving truck."
+ ],
+ "sectionLabels": [
+  [
+   "read",
+   "Read the network and join steps that belong together"
+  ],
+  [
+   "round",
+   "Watch {examples} example photos to choose a ruler for each channel"
+  ],
+  [
+   "pack",
+   "Plan which layer uses which bytes, and when"
+  ],
+  [
+   "run",
+   "Multiply with the widest instructions that the processor has"
+  ],
+  [
+   "boxes",
+   "Turn the last layer into boxes, and keep the best one for each object"
+  ]
+ ],
+ "results": [
+  {
+   "short": "Accuracy",
+   "heading": "Rounding Costs Almost Nothing",
+   "text": [
+    "The score counts how many objects are found and how well the boxes fit, on {photos} photos that the network has never seen.",
+    "My 8-bit engine stays within {mostLost} points of the original. ONNX Runtime can also round to 8 bits. With its normal settings, the small network drops to {onnxSmallScore}."
+   ],
+   "chart": "@accuracy"
+  },
+  {
+   "short": "Speed",
+   "heading": "{largeSpeedup} Times Faster",
+   "text": [
+    "All of them ran on the same computer and the same photo. The small network is mostly made of layers with few multiplications, so there is less to win.",
+    "{speedVerdict}"
+   ],
+   "chart": "@speed"
+  },
+  {
+   "short": "Memory",
+   "heading": "{memoryLess} Times Less Memory",
+   "text": [
+    "Without sharing, the small network needs {unsharedSmall} MB for its layers. With the plan, it needs {sharedSmall} MB, which fits into the fast memory of the processor.",
+    "The files are also smaller, because each number needs one byte instead of four."
+   ],
+   "chart": "@memory"
+  },
+  {
+   "short": "Photo size",
+   "heading": "Smaller Photos Save Time",
+   "text": [
+    "The same file works for photos of any size and shape. A robot can use small ones when it is in a hurry, and large ones when it stands still.",
+    "Both networks were trained with {side} pixels. More than 512 pixels hardly help any more."
+   ],
+   "chart": "@sizes"
+  },
+  {
+   "short": "Same bits",
+   "heading": "One Answer Everywhere",
+   "text": [
+    "I ran the same photo on five kinds of processors and compared every bit of the answer.",
+    "So a problem that a robot has on the road can be repeated on a desk, exactly."
+   ],
+   "chart": "@bits"
+  }
+ ],
+ "log": [
+  {
+   "title": "One Ruler Was Not Enough",
+   "symptom": "The small network lost about a third of its score after rounding.",
+   "cause": "In the first layer, the numbers of one channel span 0.2 and those of another span 134. With one ruler for both, the small ones became zero.",
+   "fix": "Every channel has its own ruler, and the weights make up for the difference."
+  },
+  {
+   "title": "In the Truck, but in the Wrong Place",
+   "symptom": "One of {randomNetworks} random networks gave a wrong answer.",
+   "cause": "A step that joins layers saw that its parts were in the right block of memory and skipped the copy. They were in the wrong spot of that block.",
+   "fix": "It now checks the exact spot. YOLOX never does this, so only the random networks could find it."
+  },
+  {
+   "title": "An Idea That Did Not Work",
+   "symptom": "I wanted to skip all parts of a video that did not change. On videos from a robot camera, 93% of the work was left.",
+   "cause": "Cameras are noisy and hands shake, so almost every part changes a little.",
+   "fix": "I took it out again. Fitting the photo size to the deadline saves more."
+  },
+  {
+   "title": "Fast With One Compiler Only",
+   "symptom": "The engine was five times slower after a harmless change.",
+   "cause": "One of two compilers no longer saw that it could work on 16 numbers at once.",
+   "fix": "The code now says so itself, and both compilers are fast."
+  }
+ ],
+ "testIntro": "{testCount} automated checks run in about {testSeconds} s. These are the main ones.",
+ "tests": [
+  "{randomNetworks} random networks give nearly the same answers as ONNX Runtime.",
+  "The fast loops and the plain ones agree in every bit.",
+  "One and two threads agree in every bit.",
+  "Layers that are needed at the same time never share memory.",
+  "Damaged files are refused, or give an answer without a crash.",
+  "Photos can have any size that is a multiple of 32."
+ ],
+ "notes": [
+  {
+   "heading": "Where the Numbers Come From",
+   "text": "A script reads every number on this page from saved study results. The times are from an Intel Xeon processor with two cores and AVX-512."
+  },
+  {
+   "heading": "What Is Left Out",
+   "text": "The engine knows the kinds of layers that detectors like YOLOX use, not every network. It has no code for graphics cards. The ARM version ran in an emulator, so I only checked its answers and not its speed."
+  },
+  {
+   "heading": "Credits",
+   "text": "YOLOX by Ge and others (2021), Apache 2.0. Test photos: COCO. Robot video: TUM RGB-D by Sturm and others (2012), CC BY 4.0. The three old photos have no known copyright restrictions."
+  }
+ ],
+ "run": "# From the repository folder, with GCC or Clang\npip install -r requirements.txt\ncmake -B build && cmake --build build\npython3 -m pytest tests\n\n# Find the objects in a photo\npython3 -m tools.detect photo.jpg\n\n# The same bits on five processors\nsh tools/same_bits.sh models/small.rve"
+}

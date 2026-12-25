@@ -1,0 +1,6 @@
+dc3a33159d46082d  AVX-512 VNNI
+dc3a33159d46082d  AVX2
+dc3a33159d46082d  portable C++
+dc3a33159d46082d  ARM NEON
+dc3a33159d46082d  WebAssembly SIMD
+39.3 ms for each photo
