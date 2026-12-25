@@ -139,6 +139,7 @@ Node read_node(std::span<const std::uint8_t> bytes) {
 struct Model {
     std::vector<Node> nodes;
     std::map<std::string, Constant> constants;
+    std::vector<std::string> outputs;
     std::string input;
     Shape input_shape;
 };
@@ -162,8 +163,14 @@ void read_input(std::span<const std::uint8_t> bytes, Model& model) {
     model.input_shape = {size[2], size[3], size[1]};
 }
 
+std::string read_name(std::span<const std::uint8_t> bytes) {
+    for (Message message(bytes); const auto field = message.next();)
+        if (field->number == 1) return field->text();
+    return {};
+}
+
 Model read_model(std::span<const std::uint8_t> file) {
-    enum { kGraph = 7, kNode = 1, kConstant = 5, kInput = 11 };
+    enum { kGraph = 7, kNode = 1, kConstant = 5, kInput = 11, kOutput = 12 };
     Model model;
     std::vector<std::span<const std::uint8_t>> inputs;
     for (Message message(file); const auto field = message.next();) {
@@ -172,6 +179,7 @@ Model read_model(std::span<const std::uint8_t> file) {
             if (part->number == kNode) model.nodes.push_back(read_node(part->bytes));
             if (part->number == kConstant) model.constants.insert(read_constant(part->bytes));
             if (part->number == kInput) inputs.push_back(part->bytes);
+            if (part->number == kOutput) model.outputs.push_back(read_name(part->bytes));
         }
     }
     for (const auto input : inputs) read_input(input, model);
@@ -198,7 +206,14 @@ public:
             else if (node.type == "Resize") enlarge(node);
             else if (node.type != "Reshape" && node.type != "Transpose") refuse("no step for " + node.type);
         }
+        if (graph_.outputs.empty())
+            for (const std::string& name : model_.outputs)
+                if (names_.contains(name)) graph_.outputs.push_back(find(name));
         if (graph_.outputs.empty()) graph_.outputs = {graph_.steps.back().output};
+        // Outputs are never rounded, so no step could go on with one.
+        for (const Step& step : graph_.steps)
+            for (int input : step.inputs)
+                if (graph_.is_output(input)) refuse("another step reads the output " + graph_.tensors[input].name);
         return std::move(graph_);
     }
 

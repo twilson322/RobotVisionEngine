@@ -77,18 +77,20 @@ class RandomNetwork:
             if total <= 200:
                 self.add("Concat", [source, *others], size, total, axis=1)
 
-    def build(self, steps):
+    def build(self, steps, outputs=1, inside=False):
+        """With `inside`, a tensor that the last step reads is an output too."""
         self.convolve("images", 16, 3, 2)
         for _ in range(steps):
             self.grow()
-        last = self.convolve(self.pick(), 7, 1, curve=None)
-        size, channels = self.tensors[last]
-        shapes = [(1, 3, self.side, self.side), (1, channels, size, size)]
-        values = [
-            helper.make_tensor_value_info(name, TensorProto.FLOAT, shape)
-            for name, shape in zip(["images", last], shapes, strict=True)
-        ]
-        graph = helper.make_graph(self.nodes, "random", [values[0]], [values[1]], self.constants)
+        sources = [self.pick() for _ in range(outputs)]
+        lasts = [self.convolve(source, 7, 1, curve=None) for source in sources]
+
+        def described(name):
+            size, channels = self.tensors[name]
+            return helper.make_tensor_value_info(name, TensorProto.FLOAT, (1, channels, size, size))
+
+        ends = [described(name) for name in lasts + sources[:inside]]
+        graph = helper.make_graph(self.nodes, "random", [described("images")], ends, self.constants)
         opset = helper.make_opsetid("", 13)
         return helper.make_model(graph, opset_imports=[opset], ir_version=9).SerializeToString()
 

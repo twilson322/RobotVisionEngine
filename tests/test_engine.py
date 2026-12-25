@@ -33,6 +33,23 @@ def test_random_networks(seed):
     assert same(answer, rve.Engine(model, share=False).run(images[0]))
 
 
+@pytest.mark.parametrize("seed", range(10))
+def test_several_outputs(seed):
+    network = RandomNetwork(seed, SIDE).build(14, outputs=3)
+    images = smooth_images(np.random.default_rng(seed), 6, SIDE)
+    session = onnxruntime.InferenceSession(network, providers=["CPUExecutionProvider"])
+    wanted = session.run(None, {"images": images[:1].transpose(0, 3, 1, 2).astype(np.float32)})
+    answers = rve.Engine(rve.quantize(network, images)).run(images[0])
+    for answer, right in zip(answers, wanted, strict=True):
+        assert np.abs(answer.transpose(2, 0, 1) - right[0]).mean() < 0.15 * max(right.std(), 0.1)
+
+
+def test_outputs_inside_the_network_are_refused():
+    images = smooth_images(np.random.default_rng(0), 1, SIDE)
+    with pytest.raises(RuntimeError, match="another step reads the output"):
+        rve.quantize(RandomNetwork(0, SIDE).build(5, inside=True), images)
+
+
 def test_sharing_saves_memory():
     engine = rve.Engine(make(3)[2])
     assert engine.memory() < 0.7 * engine.memory(shared=False)
