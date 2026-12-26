@@ -112,7 +112,7 @@ def charts(accuracy, speed):
             [size_row(accuracy, networks, side) for side in networks["small"]["fitted"]],
         ),
         "bits": table(
-            ["Instructions", "Found in", "Fingerprint of the answer"],
+            ["Instructions", "Found in", "Checksum of the result"],
             [[name, where[name], number] for number, name in bits],
         ),
     }
