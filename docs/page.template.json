@@ -21,7 +21,7 @@
   }
  ],
  "lookIntro": "The network runs in your browser. Move the lens to see what one of its layers reacts to.",
- "deadlineIntro": "A robot often has to answer before it is too late. Choose how long one photo may take, and the page picks the best network that is fast enough.",
+ "deadlineIntro": "A robot has a time limit for each photo. Choose how long one photo may take, and the page picks the best network that is fast enough.",
  "deadlineNote": "The score is the one that researchers use for the {photos} test photos of COCO, from 0 to 100. The times were just measured on your computer.",
  "story": [
   {
@@ -34,7 +34,7 @@
   },
   {
    "heading": "The Catch",
-   "text": "Rounding hurts. With one ruler for a whole layer, the small network lost a third of its score, so each channel now has a ruler of its own."
+   "text": "Rounding hurts. With one scale for a whole layer, the small network lost a third of its score, so each channel now has its own scale."
   },
   {
    "heading": "The Memory",
@@ -50,7 +50,7 @@
   }
  ],
  "section": [
-  "A photo goes through {steps} steps. Each layer needs memory only for a moment, so they are packed like boxes in a moving truck."
+  "A photo goes through {steps} steps. Each layer needs memory only for a moment, so layers that are done give their memory to the next ones."
  ],
  "sectionLabels": [
   [
@@ -59,7 +59,7 @@
   ],
   [
    "round",
-   "Watch {examples} example photos to choose a ruler for each channel"
+   "Run {examples} example photos to choose a scale for each channel"
   ],
   [
    "pack",
@@ -106,7 +106,7 @@
    "short": "Photo size",
    "heading": "Smaller Photos Save Time",
    "text": [
-    "The same file works for photos of any size and shape. A robot can use small ones when it is in a hurry, and large ones when it stands still.",
+    "The same file works for photos of any size and shape. A robot can use small ones while it drives fast, and large ones when it stands still.",
     "Both networks were trained with {side} pixels. More than 512 pixels hardly help any more."
    ],
    "chart": "@sizes"
@@ -125,11 +125,11 @@
   {
    "title": "One Ruler Was Not Enough",
    "symptom": "The small network lost about a third of its score after rounding.",
-   "cause": "In the first layer, the numbers of one channel span 0.2 and those of another span 134. With one ruler for both, the small ones became zero.",
-   "fix": "Every channel has its own ruler, and the weights make up for the difference."
+   "cause": "In the first layer, the numbers of one channel span 0.2 and those of another span 134. With one scale for both, the small ones became zero.",
+   "fix": "Every channel has its own scale, and the weights make up for the difference."
   },
   {
-   "title": "In the Truck, but in the Wrong Place",
+   "title": "A Skipped Copy Gave a Wrong Answer",
    "symptom": "One of {randomNetworks} random networks gave a wrong answer.",
    "cause": "A step that joins layers saw that its parts were in the right block of memory and skipped the copy. They were in the wrong spot of that block.",
    "fix": "It now checks the exact spot. YOLOX never does this, so only the random networks could find it."
